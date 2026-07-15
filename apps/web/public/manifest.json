@@ -1,0 +1,21 @@
+{
+  "name": "Enterprise AI Assistant",
+  "short_name": "AI Chatbot",
+  "description": "An enterprise-grade AI assistant with memory, RAG, and more.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#06080C",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

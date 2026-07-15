@@ -1,0 +1,115 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [vector]
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  passwordHash  String?
+  oauthId       String?
+  oauthProvider String?
+  oauthImage    String?
+  isAdmin       Boolean   @default(false)
+  settings      Json?
+  createdAt     DateTime  @default(now())
+  
+  conversations   Conversation[]
+  files           File[]
+  usageLogs       UsageLog[]
+  memorySummaries MemorySummary[]
+}
+
+model Conversation {
+  id         String   @id @default(uuid())
+  title      String?
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId   String?
+  isPinned   Boolean  @default(false)
+  isArchived Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  messages        Message[]
+  memorySummaries MemorySummary[]
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String       // USER, ASSISTANT, SYSTEM, TOOL
+  content        String
+  tokens         Int?
+  fileId         String?      // Optional attachment (image, document)
+  file           File?        @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+  
+  // Vector embeddings for semantic search (using pgvector extension)
+  embedding      Unsupported("vector(3072)")? 
+}
+
+model File {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  filename  String
+  url       String
+  mimeType  String
+  size      Int
+  status    String   // PENDING, PROCESSED, FAILED
+  createdAt DateTime @default(now())
+
+  documentChunks DocumentChunk[]
+  messages       Message[]
+}
+
+model DocumentChunk {
+  id        String   @id @default(uuid())
+  fileId    String
+  file      File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  content   String
+  chunkIndex Int
+  createdAt DateTime @default(now())
+
+  // Vector embedding for RAG retrieval
+  embedding Unsupported("vector(3072)")?
+}
+
+model MemorySummary {
+  id             String        @id @default(uuid())
+  userId         String
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  summary        String
+  createdAt      DateTime      @default(now())
+
+  // Vector embedding for cross-conversation memory search
+  embedding Unsupported("vector(3072)")?
+}
+
+model UsageLog {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokens       Int
+  inputTokens  Int?
+  outputTokens Int?
+  model        String
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}

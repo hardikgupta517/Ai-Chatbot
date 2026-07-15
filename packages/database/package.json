@@ -1,0 +1,12 @@
+{
+  "name": "@ai-chatbot/database",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@prisma/client": "^5.0.0",
+    "pgvector": "^0.1.7"
+  },
+  "devDependencies": {
+    "prisma": "^5.0.0"
+  }
+}
