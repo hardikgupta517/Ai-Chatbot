@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="../../apps/web/public/logo.svg" alt="Vora Logo" width="96" height="96" />
-</p>
+
 
 <h1 align="center">Vora — Database Package</h1>
 
